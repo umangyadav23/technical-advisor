@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore stainless steel grades, compare alloy properties, and review technical datasheets.">
+<title>JSL Stainless Steel Technical Advisor</title>
+<link rel="stylesheet" href="css/advisor.css">
+</head>
+<body>
+<header class="site-header no-print">
+  <div class="wrap mast">
+    <a href="#top" class="brand"><span class="brand-logo"><img src="assets/jsl-logo.png" alt="Jindal Stainless"></span> Technical Advisor</a>
+    <nav aria-label="Page sections"><a href="#selector">Selector</a><a href="#comparison">Comparison</a><a href="#tradeoffs">Trade-offs</a><a href="#grade-chat">Grade chat</a><a href="#catalog">Grade catalog</a></nav>
+    <details class="nav-settings" id="headerSettings">
+      <summary class="settings-trigger">Settings</summary>
+      <div class="settings-panel card" role="region" aria-label="Advisor settings">
+        <div class="settings-section">
+          <div class="bar">
+            <span class="label">Theme</span>
+            <button class="theme" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="bar">
+            <span class="label">Groq AI</span>
+            <span class="badge" id="aiModeBadge">Local rules</span>
+          </div>
+          <form class="ai-settings-form" id="groqSettingsForm">
+            <label class="field"><span class="label">Groq API key</span>
+              <input id="groqApiKey" type="password" placeholder="gsk_..." autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field"><span class="label">Groq model</span>
+              <input id="groqModel" type="text" value="openai/gpt-oss-120b" placeholder="openai/gpt-oss-120b" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="label check-label"><input type="checkbox" id="groqRemember"> Remember key in this browser</label>
+            <div class="ai-settings-buttons">
+              <button type="submit" class="ai-save-btn">Save key</button>
+              <button type="button" id="groqClearBtn">Clear</button>
+            </div>
+            <p class="criteria-hint" id="groqStatus" role="status">Requests go directly from your browser to api.groq.com. Leave blank to use local rules or server mode.</p>
+          </form>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+<main class="wrap" id="top">
+  <section class="hero no-print" aria-labelledby="title">
+    <h1 id="title">Stainless steel grade selector</h1>
+  </section>
+  <section class="section card no-print" id="grade-chat" aria-labelledby="chatTitle" data-ai-provider="">
+    <h2 class="title" id="chatTitle">Ask the grade advisor</h2>
+    <div id="chatLog" class="chat-log" role="log" aria-label="Grade advisor conversation" aria-live="polite"></div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatQuery" aria-label="Your grade question" placeholder="e.g. Welded coastal equipment with yield ≥ 350 MPa" required maxlength="500" autocomplete="off">
+      <button type="submit">Ask</button>
+    </form>
+  </section>
+  <section class="section workspace" id="selector" aria-label="Grade selector">
+    <div class="card no-print">
+      <div class="bar"><h2 class="title">Engineering criteria</h2><button type="reset" form="selectorForm">Reset</button></div>
+      <form class="fields" id="selectorForm">
+        <fieldset class="criteria-step"><legend>Application and component</legend><div class="fields">
+        <label class="field"><span class="label">Application</span>
+          <select id="appInput"><option value="">Any application</option>
+            <option value="cook">Cookware and appliances</option><option value="food">Food and beverage equipment</option>
+            <option value="arch">Architecture and construction</option><option value="auto">Automotive</option>
+            <option value="rail">Rail and transport</option><option value="chem">Chemical and process equipment</option>
+            <option value="tank">Tanks and vessels</option><option value="heat">Heat equipment</option>
+            <option value="oil">Oil and gas</option><option value="cut">Cutlery and blades</option>
+            <option value="energy">Renewable energy</option>
+          </select>
+        </label>
+        <label class="field"><span class="label">Component or use case</span><select id="useCaseInput" aria-describedby="useCaseHint"></select></label>
+        <p class="criteria-hint" id="useCaseHint">Choose a component to prioritize grades with documented use in that part.</p>
+        <label class="field"><span class="label">Additional application details</span><input type="text" id="applicationDetail" placeholder="e.g. sluice gate"></label>
+        </div></fieldset>
+        <fieldset class="criteria-step"><legend>Service and fabrication</legend><div class="fields">
+        <label class="field"><span class="label">Operating environment</span>
+          <select id="envInput"><option value="">Any environment</option><option value="mild">Indoor / mild</option>
+            <option value="outdoor">Outdoor / urban</option><option value="marine">Coastal / marine atmosphere</option>
+          </select>
+        </label>
+        <label class="field"><span class="label">Operating temperature (°C)</span><input id="tempInput" type="number" min="-273.15" step="any" placeholder="Optional"></label>
+        <label class="label check-label"><input type="checkbox" id="cryoEnabled"> Cryogenic service</label>
+        <label class="label check-label"><input type="checkbox" id="severeEnabled"> Chemical exposure or immersion</label>
+        <label class="label check-label"><input type="checkbox" id="thermalEnabled"> Elevated-temperature service</label>
+        <label class="field"><span class="label">Fabrication</span>
+          <select id="fabInput"><option value="">Any fabrication method</option><option value="weld">Welding</option>
+            <option value="bend">Bending</option><option value="draw">Drawing or stamping</option>
+          </select>
+        </label>
+        </div></fieldset>
+        <details class="sheet-details" id="selectionLimits">
+          <summary>Product form and engineering limits</summary>
+          <div class="fields">
+            <label class="field"><span class="label">Series</span><select id="selectionSeries"><option value="">All series</option><option value="200">200 series</option><option value="300">300 series</option><option value="400">400 series</option><option value="duplex">Duplex</option></select></label>
+            <label class="field"><span class="label">Product form</span><select id="productInput"><option value="">Any form</option><option value="sheet">Sheet</option><option value="plate">Plate</option><option value="coil">Coil</option><option value="strip">Strip</option></select></label>
+            <label class="field"><span class="label">Ranking priority</span><select id="priorityInput"><option value="">Balanced</option><option value="strength">Higher yield strength</option><option value="corrosion">Higher PREN</option></select></label>
+            <label class="label check-label"><input type="checkbox" id="budgetEnabled"> Flag supplier pricing for review</label>
+            <div class="selection-limits">
+              <label class="field"><span class="label">Min. yield (MPa)</span><input id="ysInput" type="number" min="0" step="any"></label>
+              <label class="field"><span class="label">Min. tensile (MPa)</span><input id="utsInput" type="number" min="0" step="any"></label>
+              <label class="field"><span class="label">Min. elongation (%)</span><input id="elInput" type="number" min="0" max="100" step="any"></label>
+              <label class="field"><span class="label">Min. PREN</span><input id="prenInput" type="number" min="0" step="any"></label>
+            </div>
+          </div>
+        </details>
+      </form>
+    </div>
+    <article class="card" aria-labelledby="recGradeTitle">
+      <div class="bar"><div class="eyebrow">Primary recommendation</div><button class="no-print" type="button" id="printReportBtn">Print / Save PDF</button></div>
+      <h2 class="grade" id="recGradeTitle" aria-live="polite"></h2>
+      <span class="badge" id="recSeriesBadge"></span>
+      <div class="datasheet-actions no-print" id="recDatasheet"></div>
+      <dl class="metrics" id="recMetrics"></dl>
+      <div class="reason fit-explanation">
+        <h3>Why this grade</h3>
+        <p class="fit-status" id="recFitStatus" hidden></p>
+        <ul class="scan-list" id="recWhyText"></ul>
+        <div class="fit-checks" id="recFitChecks" hidden>
+          <h4>How it fits your requirements</h4><dl id="recFitRows"></dl>
+        </div>
+        <a class="fit-link no-print" id="recFitLink" href="#tradeoffs" hidden>See trade-offs and limits</a>
+      </div>
+      <div class="reason" id="selectionNotes" hidden><h3 class="label">Conditions to review</h3><ul id="selectionNotesText"></ul></div>
+      <div class="applications"><h3 class="label">Typical applications</h3><ul class="scan-list application-list muted" id="recApps"></ul></div>
+    </article>
+  </section>
+  <section class="section card" id="comparison" aria-labelledby="comparisonTitle">
+    <h2 class="title" id="comparisonTitle">Alloy comparison</h2>
+    <p class="muted">The top match and up to two alternatives that meet the same screen.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Alloy comparison table"><table class="matrix" id="comparisonTable"></table></div>
+  </section>
+  <section class="section card" id="tradeoffs" aria-labelledby="tradeoffsTitle">
+    <h2 class="title" id="tradeoffsTitle">Engineering trade-offs</h2>
+    <div class="trade-choices no-print" role="group" aria-label="Grade to review">
+      <button type="button" data-tradeoff-index="0" aria-controls="tradeoffDetails" aria-pressed="true"></button>
+      <button type="button" data-tradeoff-index="1" aria-controls="tradeoffDetails" aria-pressed="false"></button>
+      <button type="button" data-tradeoff-index="2" aria-controls="tradeoffDetails" aria-pressed="false"></button>
+    </div>
+    <p class="muted" id="tradeoffGrade" role="status"></p>
+    <div class="trade-grid" id="tradeoffDetails">
+      <section class="trade"><h3>Advantages</h3><ul class="scan-list" id="tradeoffsPros"></ul></section>
+      <section class="trade limits"><h3>Trade-offs and limits</h3><ul class="scan-list" id="tradeoffsCons"></ul></section>
+    </div>
+  </section>
+  <section class="section card no-print" id="catalog" aria-labelledby="catalogTitle">
+    <div class="bar">
+      <div><h2 class="title" id="catalogTitle">Grade catalog</h2><p class="muted" id="catalogCount" role="status"></p></div>
+      <div class="filters">
+        <input type="search" id="catalogSearch" aria-label="Search by grade or application" placeholder="Search grades or applications">
+        <select id="catalogFilterSeries" aria-label="Filter by alloy series"><option value="all">All series</option><option value="200">200 series</option><option value="300">300 series</option><option value="400">400 series</option><option value="Duplex">Duplex series</option></select>
+      </div>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Grade catalog table">
+      <table class="catalog"><thead><tr><th scope="col">Grade</th><th scope="col">Series</th><th scope="col">Composition (wt. %)</th><th scope="col">PREN min.</th><th scope="col">Yield / tensile min. (MPa)</th><th scope="col">Datasheet</th></tr></thead><tbody id="catalogTableBody"></tbody></table>
+    </div>
+  </section>
+  <footer>Use the selector for preliminary screening. Confirm service conditions, material properties, and current pricing with the supplier.</footer>
+</main>
+<dialog id="datasheet" aria-labelledby="datasheetTitle">
+  <div class="bar sheet-toolbar">
+    <span class="eyebrow">JSL technical datasheet</span>
+    <label id="datasheetVariantField" hidden>Brochure variant <select id="datasheetVariant"></select></label>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </div>
+  <div id="datasheetContent" class="sheet-content"></div>
+</dialog>
+<script src="js/model.js" defer></script>
+<script src="js/advisor-ui.js" defer></script>
+<script src="js/advisor-chat.js" defer></script>
+</body>
+</html>
